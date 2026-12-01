@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rachida Sabri Abika | English Teaching Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an A4-proportioned book. Navy desk, ivory pages, muted gold rules.
+   Every page scales from its own width (cqw), so a spread, a phone page and a printed sheet match. */
+:root{
+  --navy:#14264a;
+  --navy-deep:#0b172e;
+  --ivory:#faf4e4;
+  --paper:#fcf8ec;
+  --gold:#a98545;
+  --gold-soft:#dccb9f;
+  --ink:#1c2538;
+  --muted:#566079;
+  --c-red:#9c2f2f;
+  --c-blue:#2a5b8c;
+  --c-green:#2e6b4a;
+  --serif:'Newsreader',Georgia,'Times New Roman',serif;
+  --sans:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --ph:min(calc(100vh - 160px),calc((100vw - 200px)/2/.7071));
+  --pw:calc(var(--ph)*.7071);
+  color-scheme:light;
+}
+@supports (height:100dvh){:root{--ph:min(calc(100dvh - 160px),calc((100vw - 200px)/2/.7071))}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--navy-deep);color:var(--ivory);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;height:100%}
+
+/* ---------- chrome ---------- */
+.bar{flex:none;height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border-bottom:1px solid rgba(220,203,159,.2)}
+.brand{font-family:var(--serif);font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.brand i{font-style:normal;color:var(--gold-soft);padding:0 .35em}
+.tools{display:flex;gap:8px;flex:none}
+.btn{border:1px solid rgba(220,203,159,.45);background:transparent;padding:7px 14px;border-radius:999px;font-size:.84rem;cursor:pointer;display:inline-flex;gap:8px;align-items:center;line-height:1.2}
+.btn:hover{background:rgba(220,203,159,.14)}
+.btn:focus-visible,.goto:focus-visible,.zoomable:focus-visible,.toc-row:focus-visible,.side:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.btn[disabled],.side[disabled]{opacity:.3;cursor:default}
+.stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:14px 0}
+.side{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid rgba(220,203,159,.45);background:rgba(11,23,46,.6);cursor:pointer;font-size:1.5rem;line-height:1;display:flex;align-items:center;justify-content:center;z-index:20}
+.side:hover:not([disabled]){background:rgba(220,203,159,.2)}
+.side.prev{left:22px}.side.next{right:22px}
+.controls{flex:none;height:60px;display:flex;align-items:center;justify-content:center;gap:16px;position:relative}
+.counter{min-width:170px;text-align:center;font-size:.9rem;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--gold-soft)}
+.hint{position:absolute;right:16px;font-size:.74rem;color:rgba(250,244,228,.55);letter-spacing:.03em}
+.progress{position:absolute;left:0;right:0;top:0;height:2px;background:rgba(220,203,159,.14)}
+.progress span{display:block;height:100%;width:0;background:var(--gold);transition:width .5s}
+
+/* ---------- book ---------- */
+.book{position:relative;width:calc(var(--pw)*2);height:var(--ph);perspective:4200px;transition:transform .8s cubic-bezier(.5,.05,.2,1)}
+.book[data-shift="left"]{transform:translateX(-25%)}
+.book[data-shift="right"]{transform:translateX(25%)}
+.slot{position:absolute;top:0;width:var(--pw);height:var(--ph)}
+.slot.l{left:0;border-radius:4px 0 0 4px}
+.slot.r{left:var(--pw);border-radius:0 4px 4px 0}
+.slot.filled{box-shadow:0 24px 50px -12px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.35)}
+.leaf{position:absolute;top:0;width:var(--pw);height:var(--ph);transform-style:preserve-3d;transition:transform .85s cubic-bezier(.5,.05,.2,1);z-index:6;pointer-events:none}
+.leaf.to-next{left:var(--pw);transform-origin:left center}
+.leaf.to-next.turning{transform:rotateY(-180deg)}
+.leaf.to-prev{left:0;transform-origin:right center}
+.leaf.to-prev.turning{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--paper)}
+.face.f-back{transform:rotateY(180deg)}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .85s}
+.to-next .f-front::after{background:linear-gradient(to right,rgba(40,30,10,0),rgba(40,30,10,.28))}
+.to-next .f-back::after{background:linear-gradient(to left,rgba(40,30,10,0),rgba(40,30,10,.28));opacity:1}
+.to-prev .f-front::after{background:linear-gradient(to left,rgba(40,30,10,0),rgba(40,30,10,.28))}
+.to-prev .f-back::after{background:linear-gradient(to right,rgba(40,30,10,0),rgba(40,30,10,.28));opacity:1}
+.turning .f-front::after{opacity:1}
+.turning .f-back::after{opacity:0}
+
+/* ---------- page ---------- */
+.page{container-type:inline-size;position:relative;width:100%;height:100%;background:var(--paper);color:var(--ink);overflow:hidden;--k:1;--u:calc(1cqw*var(--k));font-family:var(--sans)}
+.page[data-side="l"]::after,.page[data-side="r"]::after{content:"";position:absolute;top:0;bottom:0;width:9%;pointer-events:none}
+.page[data-side="l"]::after{right:0;background:linear-gradient(to left,rgba(70,50,15,.2),rgba(70,50,15,0))}
+.page[data-side="r"]::after{left:0;background:linear-gradient(to right,rgba(70,50,15,.2),rgba(70,50,15,0))}
+.pg{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*1.9);padding:calc(var(--u)*5) calc(var(--u)*7.5) calc(var(--u)*4);font-size:calc(var(--u)*2.65);line-height:1.5}
+.rh{flex:none;display:flex;gap:calc(var(--u)*1.8);align-items:baseline;font-size:calc(var(--u)*1.8);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600;border-bottom:1px solid var(--gold-soft);padding-bottom:calc(var(--u)*1.5)}
+.rh .n{font-family:var(--serif);font-size:calc(var(--u)*3.6);letter-spacing:0;color:var(--navy);font-weight:500;line-height:1}
+h2{flex:none;font-family:var(--serif);font-weight:500;font-size:calc(var(--u)*6);line-height:1.08;margin:0;color:var(--navy);text-wrap:balance}
+.lede{flex:none;font-family:var(--serif);font-style:italic;font-size:calc(var(--u)*3.1);color:var(--muted);margin:0;line-height:1.38}
+p{margin:0}
+.notes{flex:none;display:flex;flex-direction:column;gap:calc(var(--u)*1.2)}
+.notes b{font-size:calc(var(--u)*1.7);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-right:.7em;white-space:nowrap}
+.folio{flex:none;margin-top:auto;display:flex;justify-content:space-between;gap:1em;font-size:calc(var(--u)*1.65);color:var(--muted);letter-spacing:.05em;padding-top:calc(var(--u)*1.2);border-top:1px solid var(--gold-soft)}
+.page[data-side="l"] .folio{flex-direction:row-reverse}
+.fn{font-variant-numeric:tabular-nums;font-weight:600;color:var(--navy)}
+.cap{flex:none;font-size:calc(var(--u)*1.85);color:var(--muted);font-style:italic;text-align:center;line-height:1.35}
+.goto{border:0;background:none;padding:0;color:var(--navy);font-weight:600;font-size:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:.22em;cursor:pointer}
+.goto:hover{color:var(--gold)}
+.pg a{color:var(--navy)}
+
+/* figures */
+.fig{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2.4);padding:calc(var(--u)*1.2)}
+.fig.col{flex-direction:column}
+.cell{flex:1 1 0;min-width:0;min-height:0;align-self:stretch;display:flex;align-items:center;justify-content:center}
+.fig>img,.cell>img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.zoomable{background:#fff;cursor:zoom-in;box-shadow:0 0 0 calc(var(--u)*.7) #fff,0 0 0 calc(var(--u)*.7 + 1px) var(--gold-soft),0 calc(var(--u)*1) calc(var(--u)*2.6) rgba(20,38,74,.22)}
+.split{flex:1 1 0;min-height:0;display:flex;gap:calc(var(--u)*3.2)}
+.split>.fig{flex:0 0 var(--w,44%)}
+#pg-10 .aside,.page[data-title="Colour-coded essay feedback"] .aside{font-size:calc(var(--u)*2.25)}
+.aside{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.8);justify-content:center;font-size:calc(var(--u)*2.45);line-height:1.42}
+.aside h3{margin:0;font-size:calc(var(--u)*1.7);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.facts{margin:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.5)}
+.facts dt{font-size:calc(var(--u)*1.6);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.facts dd{margin:calc(var(--u)*.2) 0 0;color:var(--ink)}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.6)}
+.legend li{display:flex;gap:calc(var(--u)*1.6);align-items:flex-start}
+.sw{flex:none;width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);border-radius:2px;margin-top:calc(var(--u)*.35)}
+.sw.red{background:var(--c-red)}.sw.blue{background:var(--c-blue)}.sw.green{background:var(--c-green)}
+.legend b{font-weight:700}
+.legend .r{color:var(--c-red)}.legend .b{color:var(--c-blue)}.legend .g{color:var(--c-green)}
+.legend-note{padding-top:calc(var(--u)*1.4);border-top:1px solid var(--gold-soft);color:var(--muted);font-size:calc(var(--u)*2.2)}
+.quote{margin:0;padding-left:calc(var(--u)*2.2);border-left:3px solid var(--gold);font-family:var(--serif);font-size:calc(var(--u)*2.9);line-height:1.4;color:var(--navy);flex:none}
+
+/* contents */
+.toc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.1)}
+.toc-row{width:100%;display:grid;grid-template-columns:calc(var(--u)*5) 1fr auto;column-gap:calc(var(--u)*1.6);align-items:baseline;text-align:left;border:0;border-bottom:1px solid var(--gold-soft);background:none;padding:calc(var(--u)*1.2) 0;cursor:pointer;color:var(--ink)}
+.toc-row:hover .toc-t{color:var(--gold)}
+.toc-n{font-family:var(--serif);font-size:calc(var(--u)*4.2);color:var(--gold);line-height:1}
+.toc-t{font-family:var(--serif);font-size:calc(var(--u)*3.5);color:var(--navy);line-height:1.15}
+.toc-d{grid-column:2;font-size:calc(var(--u)*2.15);color:var(--muted);line-height:1.35}
+.toc-p{font-variant-numeric:tabular-nums;font-weight:600;color:var(--navy);font-size:calc(var(--u)*2.6)}
+.tip{flex:none;border:1px solid var(--gold-soft);background:rgba(220,203,159,.18);padding:calc(var(--u)*2) calc(var(--u)*2.4);font-size:calc(var(--u)*2.3);line-height:1.45;color:var(--ink)}
+.tip b{color:var(--navy)}
+
+/* profile + strengths */
+.lead{font-family:var(--serif);font-size:calc(var(--u)*4.1);line-height:1.38;color:var(--navy);margin:0}
+.profile-facts{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.2) calc(var(--u)*3);padding:calc(var(--u)*2.6) 0;border-top:1px solid var(--gold-soft);border-bottom:1px solid var(--gold-soft)}
+.strengths{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(var(--u)*2.3)}
+.strengths li{display:grid;grid-template-columns:calc(var(--u)*6) 1fr;column-gap:calc(var(--u)*1.4);padding-bottom:calc(var(--u)*2.3);border-bottom:1px solid var(--gold-soft)}
+.strengths li:last-child{border-bottom:0;padding-bottom:0}
+.sn{font-family:var(--serif);font-size:calc(var(--u)*6);line-height:.95;color:var(--gold)}
+.st{font-family:var(--serif);font-weight:600;font-size:calc(var(--u)*3.5);color:var(--navy);line-height:1.15;margin:0 0 calc(var(--u)*.6)}
+.see{margin-top:calc(var(--u)*.9);display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6) calc(var(--u)*2.4);font-size:calc(var(--u)*2.3)}
+
+/* contribution cards */
+.cards{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*2.4)}
+.card{flex:1 1 0;min-height:0;display:flex;gap:calc(var(--u)*3);align-items:stretch;border:1px solid var(--gold-soft);background:#fff;padding:calc(var(--u)*1.8)}
+.card .th{flex:0 0 22%;display:flex;align-items:center;justify-content:center;background:var(--ivory);padding:calc(var(--u)*.8)}
+.card .th img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.card .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*.7);font-size:calc(var(--u)*2.5);line-height:1.4}
+.card h3{margin:0;font-family:var(--serif);font-weight:600;font-size:calc(var(--u)*3.4);color:var(--navy);line-height:1.15}
+.small-note{flex:none;font-size:calc(var(--u)*2.1);color:var(--muted);font-style:italic}
+
+/* covers */
+.page.cover{background:var(--navy);color:var(--ivory);background-image:radial-gradient(120% 80% at 50% 0%,#1d3566 0%,var(--navy) 55%,#0f1f3d 100%)}
+.cover .pg{padding:calc(var(--u)*5.5);gap:0}
+.frame{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(var(--u)*8) calc(var(--u)*5);border:1px solid var(--gold);box-shadow:inset 0 0 0 calc(var(--u)*1.3) transparent,inset 0 0 0 calc(var(--u)*1.3 + 1px) rgba(169,133,69,.55)}
+.cover .eyebrow{font-size:calc(var(--u)*2);letter-spacing:.28em;text-transform:uppercase;color:var(--gold-soft);font-weight:600}
+.cover h1{margin:0;font-family:var(--serif);font-weight:400;font-size:calc(var(--u)*11.5);line-height:1.02;color:#fff;text-wrap:balance}
+.cover .rule{width:calc(var(--u)*16);height:1px;background:var(--gold);margin:calc(var(--u)*3.4) auto}
+.cover .sub{font-family:var(--serif);font-style:italic;font-size:calc(var(--u)*5);color:var(--gold-soft);line-height:1.15}
+.cover .yr{font-size:calc(var(--u)*2.2);letter-spacing:.2em;text-transform:uppercase;color:var(--ivory)}
+.cover .open{font-size:calc(var(--u)*2.1);color:rgba(250,244,228,.6);margin-top:calc(var(--u)*1.2);letter-spacing:.08em}
+.cover .mid{display:flex;flex-direction:column;align-items:center}
+.cover .goto{color:var(--gold-soft);font-size:calc(var(--u)*2.3)}
+
+/* lightbox, drawer, toast */
+.lb{position:fixed;inset:0;z-index:100;background:rgba(7,13,26,.95);display:flex;flex-direction:column}
+.lb[hidden],.drawer[hidden],.scrim[hidden],.toast[hidden]{display:none}
+.lb-bar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(220,203,159,.2)}
+.lb-cap{font-family:var(--serif);font-size:1rem;color:var(--ivory);min-width:0}
+.lb-view{flex:1;min-height:0;overflow:auto;display:flex;padding:16px}
+.lb-view img{margin:auto;flex:none;background:#fff;max-width:none;display:block;cursor:zoom-in}
+.lb-view img.big{cursor:zoom-out}
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(7,13,26,.6)}
+.drawer{position:fixed;top:0;bottom:0;left:0;z-index:70;width:min(400px,92vw);background:var(--paper);color:var(--ink);padding:20px 22px 28px;overflow:auto;box-shadow:12px 0 40px rgba(0,0,0,.45)}
+.drawer h2{font-size:1.7rem;margin-bottom:6px}
+.drawer .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.drawer .btn{color:var(--navy);border-color:var(--gold)}
+.drawer .toc-row{padding:12px 0;grid-template-columns:30px 1fr auto}
+.drawer .toc-n{font-size:1.5rem}.drawer .toc-t{font-size:1.1rem}.drawer .toc-d{font-size:.82rem}.drawer .toc-p{font-size:.9rem}
+.drawer .toc-row[aria-current="true"] .toc-t{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:120;background:var(--ivory);color:var(--ink);padding:10px 16px;border-radius:8px;font-size:.88rem;max-width:min(520px,92vw);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+
+#source{display:none}
+
+/* ---------- single page (tablet and phone) ---------- */
+@media screen and (max-width:999px){
+  :root{--pw:min(calc(100vw - 24px),620px)}
+  .stage{overflow-y:auto;align-items:flex-start;padding:12px 0 24px}
+  .side,.hint{display:none}
+  .book{width:var(--pw);height:auto;perspective:none;transform:none!important}
+  .slot{position:relative;left:0!important;width:var(--pw);height:auto}
+  .slot.l{display:none}
+  .page{height:auto;--k:1.4}
+  .pg{height:auto;min-height:calc(var(--pw)/.7071)}
+  .cover .pg{min-height:calc(var(--pw)/.7071)}
+  .fig{flex:none}
+  .fig>img,.cell>img{width:100%;max-height:none}
+  .cell>img{width:100%}
+  .fig.col .cell{flex:none;width:100%}
+  .split{flex-direction:column;flex:none}
+  .split>.fig{flex:none;width:100%}
+  .cards{flex:none}.card{flex:none}
+  .card .th{flex-basis:30%}
+  .counter{min-width:120px;font-size:.84rem}
+  .brand{font-size:.9rem}
+  .btn .lbl{display:none}
+  .slot .page.enter-next{animation:enterNext .5s ease-out both;transform-origin:left center}
+  .slot .page.enter-prev{animation:enterPrev .5s ease-out both;transform-origin:right center}
+}
+@keyframes enterNext{from{opacity:0;transform:translateX(7%) rotateY(-7deg)}to{opacity:1;transform:none}}
+@keyframes enterPrev{from{opacity:0;transform:translateX(-7%) rotateY(7deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .book,.leaf,.progress span{transition:none!important}
+  .slot .page.enter-next,.slot .page.enter-prev{animation:none!important}
+}
+
+/* ---------- print: every page on its own A4 sheet ---------- */
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{height:auto;background:#fff;overflow:visible}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .app,.lb,.drawer,.scrim,.toast{display:none!important}
+  #source{display:block!important}
+  #source .page{display:block;width:210mm;height:297mm;break-after:page;page-break-after:always;overflow:hidden;--k:1}
+  #source .pg{height:297mm}
+  .zoomable{cursor:auto}
+  .goto{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="bar">
+    <div class="brand">Rachida Sabri Abika<i>|</i>English Teaching Portfolio</div>
+    <div class="tools">
+      <button class="btn" id="btn-toc" type="button" aria-label="Contents" aria-haspopup="dialog" aria-controls="drawer">&#9776;<span class="lbl">Contents</span></button>
+      <button class="btn" id="btn-print" type="button" aria-label="Print">&#9113;<span class="lbl">Print</span></button>
+    </div>
+  </header>
+  <main class="stage" id="stage">
+    <button class="side prev" id="side-prev" type="button" aria-label="Previous page">&#8249;</button>
+    <div class="book" id="book" data-shift="left">
+      <div class="slot l" id="slot-l"></div>
+      <div class="slot r" id="slot-r"></div>
+    </div>
+    <button class="side next" id="side-next" type="button" aria-label="Next page">&#8250;</button>
+  </main>
+  <footer class="controls">
+    <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+    <button class="btn" id="btn-prev" type="button" aria-label="Previous page">&#8592; Previous</button>
+    <div class="counter" id="counter" aria-live="polite"></div>
+    <button class="btn" id="btn-next" type="button" aria-label="Next page">Next &#8594;</button>
+    <div class="hint">&#8592; &#8594; turn pages &middot; T contents &middot; click an image to enlarge</div>
+  </footer>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Contents" hidden>
+  <div class="dh"><h2>Contents</h2><button class="btn" id="drawer-close" type="button">Close</button></div>
+  <ol class="toc-list" data-toc="drawer"></ol>
+</aside>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Enlarged evidence" hidden>
+  <div class="lb-bar">
+    <div class="lb-cap" id="lb-cap"></div>
+    <div class="tools">
+      <button class="btn" id="lb-zoom" type="button">Zoom in</button>
+      <button class="btn" id="lb-close" type="button">Close</button>
+    </div>
+  </div>
+  <div class="lb-view" id="lb-view"><img id="lb-img" alt=""></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<!-- Source pages: the flipbook clones these. Print mode shows them in order. -->
+<div id="source">
+
+<!-- 1 COVER -->
+<article class="page cover" id="pg-1" data-title="Cover">
+  <div class="pg">
+    <div class="frame">
+      <div class="eyebrow">Sha'am Boys School &middot; Cycle 3 English</div>
+      <div class="mid">
+        <h1>Rachida Sabri Abika</h1>
+        <div class="rule"></div>
+        <div class="sub">English Teaching Portfolio</div>
+      </div>
+      <div>
+        <div class="yr">Academic year 2026&ndash;2027</div>
+        <div class="open"><button class="goto" type="button" data-goto="2">Open the contents</button></div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- 2 CONTENTS -->
+<article class="page" id="pg-2" data-title="Contents">
+  <div class="pg">
+    <header class="rh"><span>Portfolio guide</span></header>
+    <h2>Contents</h2>
+    <p class="lede">Select a section to go straight to its evidence.</p>
+    <ol class="toc-list" data-toc="page"></ol>
+    <div class="tip"><b>Using this flipbook.</b> Turn pages with the arrow keys or the buttons. Select any photo, certificate or essay to enlarge it. Press T for contents. Printing gives one page per sheet of A4.</div>
+    <footer class="folio"><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span><span class="fn">2</span></footer>
+  </div>
+</article>
+
+<!-- 3 PROFILE -->
+<article class="page" id="pg-3" data-section="1" data-title="Teaching profile">
+  <div class="pg">
+    <header class="rh"><span class="n">1</span><span>Teaching Profile and Key Strengths</span></header>
+    <h2>Teaching profile</h2>
+    <p class="lead">I teach Cycle 3 English at Sha'am Boys School. My work centres on three things: encouraging students to read in different settings, giving written feedback they can act on, and preparing Grade 12 General students for the End-of-Term exam.</p>
+    <p>This portfolio presents my practice in the 2026&ndash;2027 academic year through classroom photographs, annotated student essays, a printed revision booklet, competition materials and certificates. Each example says what I did, what students did and what the evidence shows. Where an example reports no results, I say what the practice is designed to support.</p>
+    <dl class="facts profile-facts">
+      <div><dt>Role</dt><dd>Cycle 3 English teacher</dd></div>
+      <div><dt>School</dt><dd>Sha'am Boys School</dd></div>
+      <div><dt>Academic year</dt><dd>2026&ndash;2027</dd></div>
+      <div><dt>Classes shown</dt><dd>Grade 12 General English</dd></div>
+    </dl>
+    <p class="small-note">Next page: five strengths, each linked to the page that shows it.</p>
+    <footer class="folio"><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span><span class="fn">3</span></footer>
+  </div>
+</article>
+
+<!-- 4 STRENGTHS -->
+<article class="page" id="pg-4" data-section="1" data-title="Key strengths">
+  <div class="pg">
+    <header class="rh"><span class="n">1</span><span>Teaching Profile and Key Strengths</span></header>
+    <h2>Five strengths this portfolio shows</h2>
+    <ol class="strengths">
+      <li><span class="sn">1</span><div>
+        <p class="st">Feedback students can act on</p>
+        <p>I respond to essays in notebooks and on typed pages, using colour so students know what to correct, improve and rewrite.</p>
+        <div class="see"><button class="goto" type="button" data-goto="8">Notebook, p. 8</button><button class="goto" type="button" data-goto="9">Typed, p. 9</button><button class="goto" type="button" data-goto="10">Colour-coded, p. 10</button></div>
+      </div></li>
+      <li><span class="sn">2</span><div>
+        <p class="st">Reading in more than one setting</p>
+        <p>My students read in the classroom and in an outdoor reading corner, and I include a team reading competition.</p>
+        <div class="see"><button class="goto" type="button" data-goto="5">Classroom, p. 5</button><button class="goto" type="button" data-goto="6">Outdoors, p. 6</button><button class="goto" type="button" data-goto="7">Readers' Cup, p. 7</button></div>
+      </div></li>
+      <li><span class="sn">3</span><div>
+        <p class="st">Exam-aligned preparation</p>
+        <p>I created a printed revision booklet matched to the End-of-Term exam specifications for Grade 12 General.</p>
+        <div class="see"><button class="goto" type="button" data-goto="12">Revision booklet, p. 12</button></div>
+      </div></li>
+      <li><span class="sn">4</span><div>
+        <p class="st">Stretch for high-achieving writers</p>
+        <p>My feedback shows strong writers how to develop an idea, structure a paragraph and revise.</p>
+        <div class="see"><button class="goto" type="button" data-goto="11">Targeted feedback, p. 11</button></div>
+      </div></li>
+      <li><span class="sn">5</span><div>
+        <p class="st">Participation beyond the classroom</p>
+        <p>Students took part in the Oxford University Press Story Writing Competition 2027 and received certificates.</p>
+        <div class="see"><button class="goto" type="button" data-goto="13">Competition, p. 13</button><button class="goto" type="button" data-goto="14">Certificates, p. 14</button></div>
+      </div></li>
+    </ol>
+    <footer class="folio"><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span><span class="fn">4</span></footer>
+  </div>
+</article>
+
+<!-- 5 CLASSROOM READING (slide 7) -->
+<article class="page" id="pg-5" data-section="2" data-title="Reading in the classroom">
+  <div class="pg">
+    <header class="rh"><span class="n">2</span><span>Reading Engagement and Literacy</span></header>
+    <h2>Reading in the classroom</h2>
+    <p class="lede">Open a Book Anywhere: encouraging students to read in different settings.</p>
+    <div class="fig" data-source="slide 7">
+      <div class="cell"><img class="zoomable" role="button" tabindex="0" src="img/reading-classroom-1.jpg" alt="A student in a white kandura sits at a desk holding an open illustrated book, with a lined notebook beside it." data-cap="In the classroom: a student reads with a notebook open beside his book"></div>
+      <div class="cell"><img class="zoomable" role="button" tabindex="0" src="img/reading-classroom-2.jpg" alt="A student at a desk reads an illustrated book while other students read in the background." data-cap="In the classroom: a student reads an illustrated book"></div>
+      <div class="cell"><img class="zoomable" role="button" tabindex="0" src="img/reading-classroom-3.jpg" alt="Two students at a shared table with open illustrated books and a water bottle." data-cap="In the classroom: students read at a shared table"></div>
+    </div>
+    <p class="cap">In the classroom. Select a photo to enlarge it.</p>
+    <div class="notes">
+      <p><b>What I did</b>I bring books into the classroom and encourage students to read them during lessons.</p>
+      <p><b>What students did</b>Students read illustrated books at their desks, one with a notebook open beside him.</p>
+      <p><b>What it shows</b>Engagement with printed books in English lessons; no reading results are reported, and the practice is designed to build reading habits and confidence.</p>
+    </div>
+    <footer class="folio"><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span><span class="fn">5</span></footer>
+  </div>
+</article>
+
+<!-- 6 OUTDOOR READING (slide 7) -->
+<article class="page" id="pg-6" data-section="2" data-title="Reading outdoors">
+  <div class="pg">
+    <header class="rh"><span class="n">2</span><span>Reading Engagement and Literacy</span></header>
+    <h2>Reading in the outdoor reading corner</h2>
+    <div class="fig" data-source="slide 7">
+      <img class="zoomable" role="button" tabindex="0" src="img/reading-outdoor.jpg" alt="A group of students sit on a paved courtyard outdoors, each reading a book." data-cap="In the outdoor reading corner: students reading together">
+    </div>
+    <p class="cap">In the outdoor reading corner.</p>
+    <div class="notes">
+      <p><b>What I did</b>I take reading outdoors to an outdoor reading corner, so students read in more than one place.</p>
+      <p><b>What students did</b>A group of students sits together on the paved area, each with a book open.</p>
+      <p><b>What it shows</b>Reading in a second setting; no outcomes are reported, and the practice is designed to build independent reading habits.</p>
+    </div>
+    <footer class="folio"><span class="fn">6</span><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span></footer>
+  </div>
+</article>
+
+<!-- 7 READERS CUP (slide 6) -->
+<article class="page" id="pg-7" data-section="2" data-title="Oxford Readers' Cup">
+  <div class="pg">
+    <header class="rh"><span class="n">2</span><span>Reading Engagement and Literacy</span></header>
+    <h2>Team reading: Oxford Readers' Cup</h2>
+    <div class="split">
+      <div class="fig" style="--w:46%" data-source="slide 6">
+        <img class="zoomable" role="button" tabindex="0" src="img/readers-cup-poster.jpg" alt="Poster titled Turn the Page Together, Oxford Readers' Cup, a team reading competition for young readers, with Oxford University Press, Emirates Literature Foundation and Sha'am Boys School branding." data-cap="Oxford Readers' Cup poster (artwork), Sha'am Boys School">
+      </div>
+      <div class="aside">
+        <h3>On the poster</h3>
+        <dl class="facts">
+          <div><dt>Heading</dt><dd>Turn the Page Together</dd></div>
+          <div><dt>Competition</dt><dd>Oxford Readers' Cup, a team reading competition for young readers</dd></div>
+          <div><dt>Logos</dt><dd>Oxford University Press and Emirates Literature Foundation</dd></div>
+          <div><dt>School</dt><dd>Sha'am Boys School</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>What it offers</b>A team reading competition for young readers: &ldquo;Explore books, discuss ideas and work as a team.&rdquo;</p>
+      <p><b>How it connects</b>It extends the individual reading on the previous pages into shared reading and discussion.</p>
+      <p><b>What it shows</b>The poster only, with no entries, dates or results; it documents an opportunity designed to support teamwork and talk about books.</p>
+    </div>
+    <footer class="folio"><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span><span class="fn">7</span></footer>
+  </div>
+</article>
+
+<!-- 8 NOTEBOOK ESSAY (slide 4) -->
+<article class="page" id="pg-8" data-section="3" data-title="Feedback in notebooks">
+  <div class="pg">
+    <header class="rh"><span class="n">3</span><span>Writing Instruction and Constructive Feedback</span></header>
+    <h2>Feedback in students' notebooks</h2>
+    <p class="lede">Students write by hand and on devices; I respond to both.</p>
+    <div class="fig" data-source="slide 4">
+      <img class="zoomable" role="button" tabindex="0" src="img/essay-notebook.png" alt="A handwritten student essay in a lined notebook, marked in red pen with circles, corrections above the lines and a short comment at the top." data-cap="Notebook essay with teacher corrections and feedback in red pen">
+    </div>
+    <p class="cap">Notebook essay with teacher corrections and feedback.</p>
+    <div class="notes">
+      <p><b>What I did</b>I respond in red pen on the page itself, circling errors, writing corrections above the line and adding a short comment at the top.</p>
+      <p><b>What students did</b>Students wrote the essay by hand in their notebooks, here on social and commercial entrepreneurs.</p>
+      <p><b>What it shows</b>The feedback is specific to the student's own words and stays with their work; no grades are reported.</p>
+    </div>
+    <footer class="folio"><span class="fn">8</span><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span></footer>
+  </div>
+</article>
+
+<!-- 9 ELECTRONIC ESSAY (slide 4) -->
+<article class="page" id="pg-9" data-section="3" data-title="Feedback on typed essays">
+  <div class="pg">
+    <header class="rh"><span class="n">3</span><span>Writing Instruction and Constructive Feedback</span></header>
+    <h2>Feedback on typed essays</h2>
+    <div class="fig" data-source="slide 4">
+      <img class="zoomable" role="button" tabindex="0" src="img/essay-electronic.png" alt="A printed typed essay with red and blue teacher comments above the student's paragraphs." data-cap="Electronic essay with teacher feedback in red and blue text">
+    </div>
+    <p class="cap">Electronic essay with teacher feedback.</p>
+    <div class="notes">
+      <p><b>What I did</b>For typed essays I add colour on the page: red text gives overall feedback and a suggestion, and blue text shows suggested wording.</p>
+      <p><b>What students did</b>Students typed their essays and received them back with feedback to act on.</p>
+      <p><b>What it shows</b>The same constructive approach as in notebooks, in a second format; no marks or outcomes are reported.</p>
+    </div>
+    <footer class="folio"><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span><span class="fn">9</span></footer>
+  </div>
+</article>
+
+<!-- 10 COLOUR CODED ESSAY (slide 3) -->
+<article class="page" id="pg-10" data-section="3" data-title="Colour-coded essay feedback">
+  <div class="pg">
+    <header class="rh"><span class="n">3</span><span>Writing Instruction and Constructive Feedback</span></header>
+    <h2>Colour-coded essay feedback</h2>
+    <div class="split">
+      <div class="fig" style="--w:64%" data-source="slide 3">
+        <img class="zoomable" role="button" tabindex="0" src="img/essay-colour-coded.png" alt="A Grade 12 student essay with colour-coded feedback: red highlights for errors, blue text for suggested sentences, green comment boxes for revision, plus yellow and cyan notes." data-cap="Colour-coded essay feedback, Grade 12 English, 2026-2027">
+      </div>
+      <div class="aside">
+        <h3>Colour key</h3>
+        <ul class="legend">
+          <li><span class="sw red"></span><span><b class="r">Red</b> marks errors to review.</span></li>
+          <li><span class="sw blue"></span><span><b class="b">Blue</b> suggests ways to improve sentences.</span></li>
+          <li><span class="sw green"></span><span><b class="g">Green</b> shows where students need to revise.</span></li>
+        </ul>
+        <p><b>Students revise and resubmit their essays.</b></p>
+        <p class="legend-note">Also in this sample: yellow flags a strong example, and cyan frames the task goal and my closing note.</p>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>What I did</b>I mark errors in red, suggest better sentences in blue and show in green where to revise, then ask the student to rewrite and send the essay back.</p>
+      <p><b>What students did</b>Students use the colours to review errors, improve sentences and revise, then resubmit.</p>
+      <p><b>What it shows</b>One full round of feedback on a Grade 12 essay; no grades are reported, and the practice is designed to build independent revision.</p>
+    </div>
+    <footer class="folio"><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span><span class="fn">10</span></footer>
+  </div>
+</article>
+
+<!-- 11 STRETCH (slide 3 details) -->
+<article class="page" id="pg-11" data-section="4" data-title="Stretching high-achieving writers">
+  <div class="pg">
+    <header class="rh"><span class="n">4</span><span>Differentiation and Inclusive Practice</span></header>
+    <h2>Stretching high-achieving writers</h2>
+    <p class="quote">Task goal: &ldquo;Supporting high-achieving students with specific, constructive feedback that helps them build on their strengths and refine their work.&rdquo;</p>
+    <div class="fig col" data-source="slide 3">
+      <div class="cell"><img class="zoomable" role="button" tabindex="0" src="img/detail-extension-comments.png" alt="Detail of the essay: green comment asking the student to develop one idea in its own paragraph with a topic sentence, explanation and example." data-cap="Detail from the essay on page 10: extension comments"></div>
+      <div class="cell"><img class="zoomable" role="button" tabindex="0" src="img/detail-closing-feedback.png" alt="Detail of the essay: a green comment on the conclusion and a cyan closing feedback note asking the student to rewrite and send the essay back." data-cap="Detail from the essay on page 10: closing feedback note"></div>
+    </div>
+    <p class="cap">Details from the essay on <button class="goto" type="button" data-goto="10">page 10</button>.</p>
+    <div class="notes">
+      <p><b>What I did</b>For strong writers I set precise next steps: develop one idea in its own paragraph with a topic sentence, explanation and example, and name the skills again in the conclusion.</p>
+      <p><b>What students did</b>The writer is asked to revise using the green comments, then rewrite and send the essay back.</p>
+      <p><b>What it shows</b>Challenge pitched at the writer's level, with praise (&ldquo;very good example&rdquo;) beside specific targets; no grade changes are reported.</p>
+    </div>
+    <footer class="folio"><span class="fn">11</span><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span></footer>
+  </div>
+</article>
+
+<!-- 12 REVISION BOOKLET (slide 2) -->
+<article class="page" id="pg-12" data-section="5" data-title="Revision booklet">
+  <div class="pg">
+    <header class="rh"><span class="n">5</span><span>Assessment and Exam Preparation</span></header>
+    <h2>Preparing students for the End-of-Term English exam</h2>
+    <div class="split">
+      <div class="fig" style="--w:42%" data-source="slide 2">
+        <img class="zoomable" role="button" tabindex="0" src="img/booklet-cover.png" alt="Navy and gold cover of the Revision Booklet: Sha'am Boys School, Cycle 3, English, Grade 12 General, Term 1, 2026 to 2027." data-cap="Revision Booklet cover: English, Grade 12 General, Term 1, 2026-2027">
+      </div>
+      <div class="aside">
+        <h3>At a glance</h3>
+        <dl class="facts">
+          <div><dt>Resource</dt><dd>Printed revision booklet</dd></div>
+          <div><dt>For</dt><dd>English | Grade 12 General</dd></div>
+          <div><dt>Term</dt><dd>Term 1 | 2026&ndash;2027</dd></div>
+          <div><dt>Covers</dt><dd>Vocabulary, grammar, reading and writing</dd></div>
+          <div><dt>Includes</dt><dd>Exam practice and answer key</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>What I did</b>I created a printed revision booklet aligned with the End-of-Term (EoT) exam specifications.</p>
+      <p><b>What students did</b>Grade 12 General students prepare with vocabulary, grammar, reading and writing sections, plus exam practice and an answer key.</p>
+      <p><b>What it shows</b>A Cycle 3 resource for Term 1, 2026&ndash;2027; no exam results are reported, and it is designed to give structured practice and a way to check answers. See also <button class="goto" type="button" data-goto="15">page 15</button>.</p>
+    </div>
+    <footer class="folio"><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span><span class="fn">12</span></footer>
+  </div>
+</article>
+
+<!-- 13 STORY WRITING POSTER (slide 5) -->
+<article class="page" id="pg-13" data-section="6" data-title="Story Writing Competition">
+  <div class="pg">
+    <header class="rh"><span class="n">6</span><span>Student Participation and Recognition</span></header>
+    <h2>Oxford University Press Story Writing Competition</h2>
+    <div class="split">
+      <div class="fig" style="--w:38%" data-source="slide 5">
+        <img class="zoomable" role="button" tabindex="0" src="img/oup-story-poster.jpg" alt="Poster for the Oxford University Press Story Writing Competition, theme Heroes, open to Cycle 2 and Cycle 3 students, with Sha'am Boys School branding." data-cap="Oxford University Press Story Writing Competition poster, theme: Heroes">
+      </div>
+      <div class="aside">
+        <h3>From the poster</h3>
+        <dl class="facts">
+          <div><dt>Theme</dt><dd>Heroes</dd></div>
+          <div><dt>Who can enter</dt><dd>Students from Cycle 2 and Cycle 3</dd></div>
+          <div><dt>The task</dt><dd>Write an original short story in English</dd></div>
+          <div><dt>Judging</dt><dd>A panel from Oxford University Press and the Emirates Literature Foundation (ELF)</dd></div>
+          <div><dt>Details</dt><dd>elfdubai.org/story-writing-competition/</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>What I did</b>I encouraged students to take part in this competition, which invited Cycle 2 and Cycle 3 students to write a story about a hero who inspires them.</p>
+      <p><b>What students did</b>Students took part by writing original stories; two certificates follow on <button class="goto" type="button" data-goto="14">page 14</button>.</p>
+      <p><b>What it shows</b>The competition's name, theme, eligibility and judging panel; the poster gives no dates or results.</p>
+    </div>
+    <footer class="folio"><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span><span class="fn">13</span></footer>
+  </div>
+</article>
+
+<!-- 14 OUP CERTIFICATES (slide 5) -->
+<article class="page" id="pg-14" data-section="6" data-title="Certificates of Participation">
+  <div class="pg">
+    <header class="rh"><span class="n">6</span><span>Student Participation and Recognition</span></header>
+    <h2>Certificates of Participation</h2>
+    <p class="lede">Oxford University Press Story Writing Competition 2027</p>
+    <div class="fig col" data-source="slide 5">
+      <div class="cell"><img class="zoomable" role="button" tabindex="0" src="img/oup-certificate-1.png" alt="Certificate of Participation awarded to Hazem Abdelnaser Ibrahim Fadel Ahmed for the Oxford University Press Story Writing Competition 2027." data-cap="Certificate of Participation, Oxford University Press Story Writing Competition 2027"></div>
+      <div class="cell"><img class="zoomable" role="button" tabindex="0" src="img/oup-certificate-2.png" alt="Certificate of Participation awarded to Hamad Yahya Darwish Yahya Alansaari for the Oxford University Press Story Writing Competition 2027." data-cap="Certificate of Participation, Oxford University Press Story Writing Competition 2027"></div>
+    </div>
+    <div class="notes">
+      <p><b>What I did</b>I encouraged my students to enter, and I recognise their participation here.</p>
+      <p><b>What students did</b>Two students took part and each received a certificate &ldquo;in recognition of participation in the Oxford University Press Story Writing Competition 2027&rdquo;.</p>
+      <p><b>What it shows</b>Participation, not placings: the certificates, presented by the Emirates Literature Foundation, claim no prizes or rankings.</p>
+    </div>
+    <footer class="folio"><span class="fn">14</span><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span></footer>
+  </div>
+</article>
+
+<!-- 15 CERTIFICATE OF ACHIEVEMENT (slide 3) -->
+<article class="page" id="pg-15" data-section="6" data-title="Certificate of Achievement">
+  <div class="pg">
+    <header class="rh"><span class="n">6</span><span>Student Participation and Recognition</span></header>
+    <h2>Certificate of Achievement</h2>
+    <p class="lede">Grade 12 English Revision Hub &middot; End-of-Term 1 &middot; 2026&ndash;27</p>
+    <div class="fig" data-source="slide 3">
+      <img class="zoomable" role="button" tabindex="0" src="img/certificate-achievement.png" alt="Certificate of Achievement at the level of Distinction, dated 12 November 2026, presented to Mohammed Rashed Malek for completing the End-of-Term 1 revision programme for Grade 12 General English." data-cap="Certificate of Achievement, Distinction, 12 November 2026">
+    </div>
+    <p class="cap">Issued through the Grade 12 English Revision Hub and signed by Mourad Mekki.</p>
+    <div class="notes">
+      <p><b>What I did</b>I include this certificate as recognition of achievement in Grade 12 English, alongside the targeted essay feedback on <button class="goto" type="button" data-goto="10">pages 10</button> and <button class="goto" type="button" data-goto="11">11</button>.</p>
+      <p><b>What the student did</b>He completed the full End-of-Term 1 revision programme for Grade 12 General English: vocabulary, grammar, reading, writing and a full mock exam.</p>
+      <p><b>What it shows</b>A Distinction dated 12 November 2026, listing 100% exam readiness, 100% average best score, a best mock of 100/100 and 251 questions answered. It records one student's result, not a class outcome.</p>
+    </div>
+    <footer class="folio"><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span><span class="fn">15</span></footer>
+  </div>
+</article>
+
+<!-- 16 SCHOOL CONTRIBUTIONS -->
+<article class="page" id="pg-16" data-section="7" data-title="Beyond my own classroom">
+  <div class="pg">
+    <header class="rh"><span class="n">7</span><span>Professional Growth and School Contributions</span></header>
+    <h2>Beyond my own classroom</h2>
+    <p class="lede">A resource I created, and school-branded competition materials that connect students to external reading and writing opportunities.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="th"><img src="img/booklet-cover.png" alt="Revision booklet cover"></div>
+        <div class="tx"><h3>Revision booklet</h3><p>Created for Grade 12 General and aligned with the End-of-Term exam specifications.</p><p><button class="goto" type="button" data-goto="12">Go to page 12</button></p></div>
+      </div>
+      <div class="card">
+        <div class="th"><img src="img/oup-story-poster.jpg" alt="Story Writing Competition poster"></div>
+        <div class="tx"><h3>Story Writing Competition</h3><p>A poster for Cycle 2 and Cycle 3 students, and certificates of participation for two of them.</p><p><button class="goto" type="button" data-goto="13">Go to page 13</button> &middot; <button class="goto" type="button" data-goto="14">page 14</button></p></div>
+      </div>
+      <div class="card">
+        <div class="th"><img src="img/readers-cup-poster.jpg" alt="Oxford Readers' Cup poster"></div>
+        <div class="tx"><h3>Oxford Readers' Cup</h3><p>A team reading competition poster branded for Sha'am Boys School.</p><p><button class="goto" type="button" data-goto="7">Go to page 7</button></p></div>
+      </div>
+    </div>
+    <p class="small-note">Professional development records are not included in this edition.</p>
+    <footer class="folio"><span>Rachida Sabri Abika &middot; English Teaching Portfolio</span><span class="fn">16</span></footer>
+  </div>
+</article>
+
+<!-- 17 BACK COVER -->
+<article class="page cover" id="pg-17" data-title="Back cover">
+  <div class="pg">
+    <div class="frame">
+      <div class="eyebrow">Sha'am Boys School &middot; Cycle 3 English</div>
+      <div class="mid">
+        <div class="sub">Rachida Sabri Abika</div>
+        <div class="rule"></div>
+        <div class="yr">English Teaching Portfolio</div>
+      </div>
+      <div>
+        <div class="yr">Academic year 2026&ndash;2027</div>
+        <div class="open"><button class="goto" type="button" data-goto="1">Back to the cover</button> &middot; <button class="goto" type="button" data-goto="2">Contents</button></div>
+      </div>
+    </div>
+  </div>
+</article>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var SECTIONS=[
+    {n:1,t:'Teaching Profile and Key Strengths',p:3,d:'My role, and five strengths linked to the evidence'},
+    {n:2,t:'Reading Engagement and Literacy',p:5,d:'Classroom and outdoor reading, and a team reading competition'},
+    {n:3,t:'Writing Instruction and Constructive Feedback',p:8,d:'Notebook, typed and colour-coded essay feedback'},
+    {n:4,t:'Differentiation and Inclusive Practice',p:11,d:'Targeted feedback that stretches high-achieving writers'},
+    {n:5,t:'Assessment and Exam Preparation',p:12,d:'A revision booklet for the Grade 12 General End-of-Term exam'},
+    {n:6,t:'Student Participation and Recognition',p:13,d:'Story Writing Competition and a Certificate of Achievement'},
+    {n:7,t:'Professional Growth and School Contributions',p:16,d:'How my work reaches beyond my own classroom'}
+  ];
+  var src=[].slice.call(document.querySelectorAll('#source .page'));
+  var N=src.length;
+  var mq=window.matchMedia('(min-width:1000px)');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var book=document.getElementById('book'),L=document.getElementById('slot-l'),R=document.getElementById('slot-r');
+  var stage=document.getElementById('stage');
+  var counter=document.getElementById('counter'),progress=document.getElementById('progress');
+  var btnPrev=document.getElementById('btn-prev'),btnNext=document.getElementById('btn-next');
+  var sidePrev=document.getElementById('side-prev'),sideNext=document.getElementById('side-next');
+  var idx=0,busy=false,pending=null,lastFocus=null;
+
+  function spread(){return mq.matches}
+  function sOf(i){return i<=0?0:Math.ceil(i/2)}
+  function pagesOf(s){return s===0?[null,0]:[2*s-1,(2*s<N)?2*s:null]}
+  function shiftOf(a,b){return a===null?'left':(b===null?'right':'')}
+  function visible(){return spread()?pagesOf(sOf(idx)).filter(function(x){return x!==null}):[idx]}
+
+  /* contents lists */
+  function fillToc(){
+    var items=[{n:'',t:'Cover',p:1,d:''}];
+    var html=SECTIONS.map(function(s){
+      return '<li><button class="toc-row" type="button" data-goto="'+s.p+'" data-p="'+s.p+'"><span class="toc-n">'+s.n+'</span><span class="toc-t">'+s.t+'</span><span class="toc-p">p. '+s.p+'</span><span class="toc-d">'+s.d+'</span></button></li>';
+    }).join('');
+    [].forEach.call(document.querySelectorAll('[data-toc]'),function(ol){ol.innerHTML=html});
+  }
+
+  /* page helpers */
+  function clone(i,side){var c=src[i].cloneNode(true);c.removeAttribute('id');c.dataset.side=side;return c}
+  function put(slot,i,side){slot.replaceChildren();slot.classList.toggle('filled',i!==null);if(i!==null)slot.appendChild(clone(i,side))}
+  function face(cls,i,side){var f=document.createElement('div');f.className='face '+cls;if(i!==null)f.appendChild(clone(i,side));return f}
+
+  /* UI state */
+  function updateUI(){
+    var v=visible(),lo=Math.min.apply(null,v),hi=Math.max.apply(null,v);
+    counter.textContent=v.length===2?('Pages '+(v[0]+1)+'–'+(v[1]+1)+' of '+N):('Page '+(v[0]+1)+' of '+N);
+    var atStart=lo<=0,atEnd=hi>=N-1;
+    [btnPrev,sidePrev].forEach(function(b){b.disabled=atStart});
+    [btnNext,sideNext].forEach(function(b){b.disabled=atEnd});
+    progress.style.width=((hi+1)/N*100)+'%';
+    try{history.replaceState(null,'','#page-'+(v[0]+1))}catch(e){}
+    var secs=v.map(function(i){return src[i].getAttribute('data-section')});
+    [].forEach.call(document.querySelectorAll('#drawer .toc-row'),function(b,k){
+      b.setAttribute('aria-current',secs.indexOf(String(SECTIONS[k].n))>-1?'true':'false');
+    });
+  }
+
+  function renderSpread(){
+    var p=pagesOf(sOf(idx));
+    put(L,p[0],'l');put(R,p[1],'r');
+    book.dataset.shift=shiftOf(p[0],p[1]);
+    updateUI();
+  }
+  function renderSingle(animate,dir){
+    book.dataset.shift='';
+    L.replaceChildren();L.classList.remove('filled');
+    R.replaceChildren();
+    var c=clone(idx,'s');
+    if(animate&&!reduce)c.classList.add('enter-'+dir);
+    R.appendChild(c);R.classList.add('filled');
+    stage.scrollTop=0;
+    updateUI();
+  }
+
+  function flip(s0,s1,target){
+    busy=true;
+    var fwd=s1>s0,p0=pagesOf(s0),p1=pagesOf(s1);
+    var leaf=document.createElement('div');
+    leaf.className='leaf '+(fwd?'to-next':'to-prev');
+    leaf.appendChild(face('f-front',fwd?p0[1]:p0[0],fwd?'r':'l'));
+    leaf.appendChild(face('f-back',fwd?p1[0]:p1[1],fwd?'l':'r'));
+    if(fwd){put(R,p1[1],'r')}else{put(L,p1[0],'l')}
+    book.appendChild(leaf);
+    book.dataset.shift=shiftOf(p1[0],p1[1]);
+    idx=target;updateUI();
+    void leaf.offsetWidth;
+    leaf.classList.add('turning');
+    var done=false;
+    function finish(){
+      if(done)return;done=true;
+      put(L,p1[0],'l');put(R,p1[1],'r');
+      leaf.remove();busy=false;
+      if(pending!==null){var t=pending;pending=null;show(t,true)}
+    }
+    leaf.addEventListener('transitionend',function(e){if(e.target===leaf&&e.propertyName==='transform')finish()});
+    setTimeout(finish,1100);
+  }
+
+  function show(target,animate){
+    target=Math.max(0,Math.min(N-1,target));
+    if(busy){pending=target;return}
+    if(!spread()){
+      var dir=target>=idx?'next':'prev',same=target===idx;
+      idx=target;renderSingle(animate&&!same,dir);return;
+    }
+    var s0=sOf(idx),s1=sOf(target);
+    if(s0===s1||!animate||reduce){idx=target;renderSpread();return}
+    flip(s0,s1,target);
+  }
+  function next(){
+    if(spread()){var s=sOf(idx);show(2*s+1,true)}else show(idx+1,true);
+  }
+  function prev(){
+    if(spread()){var s=sOf(idx);show(s-1<=0?0:2*(s-1)-1,true)}else show(idx-1,true);
+  }
+
+  /* drawer */
+  var drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
+  function openDrawer(){lastFocus=document.activeElement;drawer.hidden=false;scrim.hidden=false;document.getElementById('drawer-close').focus()}
+  function closeDrawer(){if(drawer.hidden)return;drawer.hidden=true;scrim.hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+
+  /* lightbox */
+  var lb=document.getElementById('lb'),lbImg=document.getElementById('lb-img'),lbCap=document.getElementById('lb-cap'),lbZoom=document.getElementById('lb-zoom'),lbView=document.getElementById('lb-view');
+  var fitW=0,zoomed=false;
+  function sizeLb(){
+    if(!lbImg.naturalWidth)return;
+    var vw=lbView.clientWidth-32,vh=lbView.clientHeight-32;
+    var fit=Math.min(vw/lbImg.naturalWidth,vh/lbImg.naturalHeight,2.5);
+    fitW=lbImg.naturalWidth*fit;
+    lbImg.style.width=(zoomed?fitW*2:fitW)+'px';
+    lbImg.style.height='auto';
+    lbImg.classList.toggle('big',zoomed);
+    lbZoom.textContent=zoomed?'Fit to screen':'Zoom in';
+  }
+  function openLb(img){
+    lastFocus=document.activeElement;zoomed=false;
+    lbCap.textContent=img.getAttribute('data-cap')||img.alt||'';
+    lbImg.alt=img.alt||'';
+    lb.hidden=false;
+    lbImg.onload=sizeLb;
+    lbImg.src=img.getAttribute('src');
+    if(lbImg.complete)sizeLb();
+    lbView.scrollTop=0;lbView.scrollLeft=0;
+    document.getElementById('lb-close').focus();
+  }
+  function closeLb(){if(lb.hidden)return;lb.hidden=true;lbImg.removeAttribute('src');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+  function toggleZoom(){zoomed=!zoomed;sizeLb();if(zoomed){lbView.scrollLeft=(lbView.scrollWidth-lbView.clientWidth)/2;lbView.scrollTop=0}}
+  lbImg.addEventListener('click',toggleZoom);
+  lbZoom.addEventListener('click',toggleZoom);
+  document.getElementById('lb-close').addEventListener('click',closeLb);
+  window.addEventListener('resize',function(){if(!lb.hidden)sizeLb()});
+
+  /* toast */
+  var toast=document.getElementById('toast'),tt=0;
+  function say(msg){toast.textContent=msg;toast.hidden=false;clearTimeout(tt);tt=setTimeout(function(){toast.hidden=true},5200)}
+
+  /* events */
+  btnNext.addEventListener('click',next);sideNext.addEventListener('click',next);
+  btnPrev.addEventListener('click',prev);sidePrev.addEventListener('click',prev);
+  document.getElementById('btn-toc').addEventListener('click',function(){drawer.hidden?openDrawer():closeDrawer()});
+  document.getElementById('drawer-close').addEventListener('click',closeDrawer);
+  scrim.addEventListener('click',closeDrawer);
+  document.getElementById('btn-print').addEventListener('click',function(){
+    say('If no print dialog opens, press Ctrl+P (Windows) or Cmd+P (Mac). Every page prints on its own A4 sheet.');
+    try{window.print()}catch(e){}
+  });
+  document.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){closeDrawer();show(parseInt(g.getAttribute('data-goto'),10)-1,true);return}
+    var z=e.target.closest('img.zoomable');
+    if(z&&lb.hidden&&book.contains(z))openLb(z);
+  });
+  document.addEventListener('keydown',function(e){
+    var z=e.target&&e.target.classList&&e.target.classList.contains('zoomable');
+    if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLb(e.target);return}
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(!lb.hidden){
+      if(e.key==='Escape'){closeLb()}
+      else if(e.key==='Tab'){
+        var f=[lbZoom,document.getElementById('lb-close')],i=f.indexOf(document.activeElement);
+        e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+      }
+      return;
+    }
+    if(!drawer.hidden){if(e.key==='Escape')closeDrawer();return}
+    switch(e.key){
+      case 'ArrowRight':case 'PageDown':e.preventDefault();next();break;
+      case 'ArrowLeft':case 'PageUp':e.preventDefault();prev();break;
+      case 'Home':e.preventDefault();show(0,true);break;
+      case 'End':e.preventDefault();show(N-1,true);break;
+      case 't':case 'T':openDrawer();break;
+    }
+  });
+  /* swipe on touch screens */
+  var tx=0,ty=0;
+  stage.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  stage.addEventListener('touchend',function(e){
+    if(spread())return;
+    var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>60&&Math.abs(dy)<50){dx<0?next():prev()}
+  },{passive:true});
+  mq.addEventListener('change',function(){busy=false;pending=null;[].forEach.call(book.querySelectorAll('.leaf'),function(l){l.remove()});spread()?renderSpread():renderSingle(false)});
+  window.addEventListener('hashchange',function(){
+    var m=/^#page-(\d+)$/.exec(location.hash);
+    if(m){var t=parseInt(m[1],10)-1;if(visible().indexOf(t)===-1)show(t,true)}
+  });
+
+  /* start */
+  fillToc();
+  var m=/^#page-(\d+)$/.exec(location.hash);
+  if(m)idx=Math.max(0,Math.min(N-1,parseInt(m[1],10)-1));
+  spread()?renderSpread():renderSingle(false);
+  window.__portfolio={show:show,next:next,prev:prev,pages:N};
+})();
+</script>
+</body>
+</html>
