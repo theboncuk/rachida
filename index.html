@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rachida | English Teacher</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #fff;
+    background-image: url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1600&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: -1;
+  }
+  nav {
+    background: rgba(0,0,0,0.7);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  nav .logo { font-size: 1.4rem; font-weight: bold; color: #ffcf7a; }
+  nav ul { list-style: none; display: flex; gap: 1.5rem; }
+  nav a { color: #fff; text-decoration: none; font-weight: 500; }
+  nav a:hover, nav a.active { color: #ffcf7a; }
+  .page { display: none; max-width: 1000px; margin: 2rem auto; padding: 0 1.5rem; }
+  .page.active { display: block; }
+  .hero {
+    text-align: center;
+    padding: 4rem 1rem;
+  }
+  .hero h1 { font-size: 3rem; margin-bottom: 0.5rem; }
+  .hero p { font-size: 1.2rem; color: #ffe9c4; }
+  .card {
+    background: rgba(255,255,255,0.95);
+    color: #222;
+    padding: 1.8rem;
+    border-radius: 14px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .card h2 { color: #7c2d12; margin-bottom: 0.5rem; }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .gallery div {
+    background: #fef3c7;
+    border-radius: 10px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #92400e;
+    font-weight: bold;
+  }
+  footer { text-align: center; padding: 1.5rem; color: #ddd; }
+  .btn {
+    display: inline-block;
+    margin-top: 1.5rem;
+    background: #ff8a00;
+    color: #fff;
+    padding: 0.8rem 1.8rem;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Rachida</div>
+  <ul>
+    <li><a href="#" data-page="home" class="active">Home</a></li>
+    <li><a href="#" data-page="education">Education</a></li>
+    <li><a href="#" data-page="about">About Me</a></li>
+  </ul>
+</nav>
+
+<!-- HOME -->
+<section id="home" class="page active">
+  <div class="hero">
+    <h1>Hello, I'm Rachida</h1>
+    <p>English Teacher in UAE | French Language & Literature Graduate</p>
+    <a href="#" data-page="education" class="btn">Discover My Journey</a>
+  </div>
+  <div class="card">
+    <h2>Welcome to My World</h2>
+    <p>Welcome! I am an English Teacher working in a government school in the UAE. I love languages, books, and helping my students discover the beauty of English.</p>
+    <p>Explore my education, my teaching life, and my gallery.</p>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education" class="page">
+  <h1 style="text-align:center; margin-bottom:1.5rem;">My Education</h1>
+  <div class="card">
+    <h2>University Degree</h2>
+    <p>Bachelor's Degree in French Language & Literature. I studied French literature, language, and culture. This journey taught me how powerful words can be.</p>
+  </div>
+  <div class="card">
+    <h2>Teaching Career</h2>
+    <p>Now I am an English Teacher in a government school in the UAE. I teach English with passion, creativity, and love for my students.</p>
+  </div>
+  <div class="card">
+    <h2>Languages</h2>
+    <p>French - Native / University Level<br>English - Fluent / Teaching Level<br>Arabic - Native</p>
+  </div>
+</section>
+
+<!-- ABOUT + GALLERY -->
+<section id="about" class="page">
+  <h1 style="text-align:center; margin-bottom:1.5rem;">About Me</h1>
+  <div class="card">
+    <h2>Who Am I?</h2>
+    <p>Hi! I'm Rachida. I am a teacher, a mother, and a lifelong learner. I believe every student can learn English if we make it fun and full of stories.</p>
+  </div>
+  <div class="card">
+    <h2>Gallery</h2>
+    <p>Some moments from my education and teaching life:</p>
+    <div class="gallery">
+      <div>Photo 1</div>
+      <div>Photo 2</div>
+      <div>Photo 3</div>
+      <div>Photo 4</div>
+      <div>Photo 5</div>
+      <div>Photo 6</div>
+    </div>
+  </div>
+</section>
+
+<footer>&copy; 2026 Rachida - All rights reserved.</footer>
+
+<script>
+  const links = document.querySelectorAll('nav a, .btn');
+  const pages = document.querySelectorAll('.page');
+  links.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = link.dataset.page;
+      if(!target) return;
+      pages.forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('nav a').forEach(l => l.classList.remove('active'));
+      document.getElementById(target).classList.add('active');
+      const navLink = document.querySelector(`nav a[data-page="${target}"]`);
+      if(navLink) navLink.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
