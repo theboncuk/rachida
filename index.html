@@ -77,6 +77,32 @@
     text-decoration: none;
     font-weight: bold;
   }
+  .btn-gold {
+    display: inline-block;
+    margin-top: 1.5rem;
+    margin-left: 10px;
+    background: #a98545;
+    color: #fff;
+    padding: 0.8rem 1.8rem;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: bold;
+    border: 2px solid #ffcf7a;
+  }
+  .fixed-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    padding: 14px 20px;
+    background: #a98545;
+    color: white;
+    text-decoration: none;
+    border-radius: 30px;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    border: 2px solid #ffcf7a;
+  }
 </style>
 </head>
 <body>
@@ -87,6 +113,7 @@
     <li><a href="#" data-page="home" class="active">Home</a></li>
     <li><a href="#" data-page="education">Education</a></li>
     <li><a href="#" data-page="about">About Me</a></li>
+    <li><a href="Book.html" style="color:#ffcf7a; font-weight:bold;">📖 Portfolio Book</a></li>
   </ul>
 </nav>
 
@@ -97,11 +124,17 @@
          <p>English Teacher in UAE | Native French & Arabic Speaker</p>
      <p>🎓 AI Master's Student | Passionate about Future of Education</p>
     <a href="#" data-page="education" class="btn">Discover My Journey</a>
+    <a href="Book.html" class="btn-gold">📖 Teaching Portfolio Book</a>
   </div>
   <div class="card">
     <h2>Welcome to My World</h2>
     <p>Welcome! I am an English Teacher working in a government school in the UAE. I love languages, books, and helping my students discover the beauty of English.</p>
     <p>Explore my education, my teaching life, and my gallery.</p>
+  </div>
+  <div class="card" style="text-align:center; border: 3px solid #a98545;">
+    <h2 style="text-align:center;">📖 My Teaching Portfolio Book</h2>
+    <p style="text-align:center;">My full portfolio is now in an interactive flipbook! Lesson plans, certificates, student work, gallery and more.</p>
+    <p style="text-align:center;"><a href="Book.html" class="btn-gold" style="margin-left:0;">📖 Open The Book - Kitabı Aç</a></p>
   </div>
 </section>
 
@@ -151,11 +184,14 @@
 
 <footer>&copy; 2026 Rachida - All rights reserved.</footer>
 
+<a href="Book.html" class="fixed-btn">📖 Teaching Portfolio Book</a>
+
 <script>
   const links = document.querySelectorAll('nav a, .btn');
   const pages = document.querySelectorAll('.page');
   links.forEach(link => {
     link.addEventListener('click', e => {
+      if(link.getAttribute('href') === 'Book.html') return;
       e.preventDefault();
       const target = link.dataset.page;
       if(!target) return;
@@ -166,6 +202,9 @@
       if(navLink) navLink.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
+  });
+  document.querySelectorAll('a[href="Book.html"]').forEach(a => {
+    a.addEventListener('click', e => { e.stopPropagation(); });
   });
 </script>
 </body>
